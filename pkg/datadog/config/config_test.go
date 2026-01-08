@@ -439,6 +439,16 @@ func TestUnmarshal(t *testing.T) {
 			err: "\"metrics::sums::initial_cumulative_monotonic_value\" can only be configured when \"metrics::sums::cumulative_monotonic_mode\" is set to \"to_delta\"",
 		},
 		{
+			name: "int APIKey",
+			configMap: confmap.NewFromStringMap(map[string]any{
+				"api": map[string]any{
+					"key": 1,
+				},
+			}),
+			err:   "",
+			field: "api.key",
+		},
+		{
 			name: "unmarshall confighttp client configs",
 			configMap: confmap.NewFromStringMap(map[string]any{
 				"read_buffer_size":        100,
@@ -459,13 +469,19 @@ func TestUnmarshal(t *testing.T) {
 		t.Run(testInstance.name, func(t *testing.T) {
 			cfg := CreateDefaultConfig().(*Config)
 			err := cfg.Unmarshal(testInstance.configMap)
-			if err != nil || testInstance.err != "" {
+
+			if testInstance.err != "" {
+				// Expecting an error
 				assert.ErrorContains(t, err, testInstance.err)
 				if testInstance.field != "" {
 					assert.ErrorContains(t, err, testInstance.field)
 				}
 			} else {
-				assert.Equal(t, testInstance.cfg, cfg)
+				// Expecting no error
+				assert.NoError(t, err)
+				if testInstance.cfg != nil {
+					assert.Equal(t, testInstance.cfg, cfg)
+				}
 			}
 		})
 	}
